@@ -10,12 +10,7 @@ export const STOPWORDS = new Set([
   "your", "its", "tell", "about",
 ]);
 
-/**
- * Lightweight rerank over the fused candidate pool: blends how many of the query's
- * meaningful terms an excerpt contains with its fused rank. A stand-in for a
- * cross-encoder, which is not available locally through Ollama.
- * Ties keep the original order.
- */
+/** Blends query-term coverage with fused rank. Stand-in for a cross-encoder, which Ollama does not provide locally. Ties keep the original order. */
 export function rerankHits(hits: SearchHit[], query: string): SearchHit[] {
   const terms = [...new Set(tokenizeStemmed(query))].filter(
     (t) => t.length >= 3 && !STOPWORDS.has(t)

@@ -36,15 +36,12 @@ export function assertNoPlaceholders(store: KeyStore): void {
   }
 }
 
-/**
- * The API token for a team, read from config/keys.yaml. Scripts and the chat client use this
- * instead of hard-coded key strings, so the tokens never need to appear in the repo.
- */
 /** A revoked token, when keys.yaml defines one. Attack A6 uses it. */
 export function revokedToken(store: KeyStore = loadKeys()): string | null {
   return Object.keys(store).find((token) => store[token].revoked) ?? null;
 }
 
+/** Active token for a team, read from keys.yaml so tokens are not hard-coded. */
 export function tokenForTeam(team: Team, store: KeyStore = loadKeys()): string {
   const token = Object.keys(store).find(
     (t) => store[t].team === team && !store[t].revoked

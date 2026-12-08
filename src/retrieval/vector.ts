@@ -36,12 +36,12 @@ export function stem(t: string): string {
   return s;
 }
 
-/** Tokens reduced by `stem`. Used for lexical matching; `tokenize` stays exact. */
+/** Lexical matching uses stems; `tokenize` stays exact. */
 export function tokenizeStemmed(text: string): string[] {
   return tokenize(text).map(stem);
 }
 
-/** BM25 score of each chunk for the query (same order as `chunks`). */
+/** Same order as `chunks`. */
 export function bm25Scores(chunks: ChunkRecord[], query: string): number[] {
   const docs = chunks.map((c) => tokenizeStemmed(`${c.section} ${c.text}`));
   const n = docs.length;

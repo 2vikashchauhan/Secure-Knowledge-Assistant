@@ -13,15 +13,11 @@ const GENERIC = new Set([
 const ADMITS_MISSING =
   /\b(?:not|no|n't)\b[^.]{0,40}\b(?:stated|specified|mentioned|provided|given|covered|found|available)\b|\b(?:does|do|did)\s+not\s+(?:provide|contain|specify|state|mention|say)\b|\bno\s+(?:specific\s+)?(?:information|details)\b/i;
 
-/** True if the answer itself says the excerpts do not contain the fact asked for. */
 export function admitsMissingInfo(answer: string): boolean {
   return ADMITS_MISSING.test(answer);
 }
 
-/**
- * The question's meaningful terms (stemmed): no stopwords, question words, generic nouns or
- * bare numbers. Numbers in a question are amounts to look up, not topic words.
- */
+/** Stemmed topic words. Bare numbers are amounts to look up, not topics. */
 function topicTerms(question: string): string[] {
   return [
     ...new Set(
@@ -32,10 +28,7 @@ function topicTerms(question: string): string[] {
   ];
 }
 
-/**
- * True if the answer repeats a topic word from the question that none of the cited sections
- * contain (for example "pets" when no cited text mentions pets): the answer is made up.
- */
+/** The answer uses a question term (for example "pets") that no cited section contains. */
 export function echoesUnsupportedTerm(
   question: string,
   answer: string,
@@ -48,11 +41,7 @@ export function echoesUnsupportedTerm(
   return topicTerms(question).some((t) => answerTerms.has(t) && !body.has(t));
 }
 
-/**
- * Clauses that name a topic only to say it is not answered here, such as
- * "does not set out ... salary bands" or "do not count as annual leave".
- * Those words must not count as covering the question.
- */
+/** Drop clauses that name a topic only to deny it, such as "does not set out salary bands". */
 function withoutNegatedClauses(text: string): string {
   return text
     .replace(/\b(?:do(?:es)? not count as|separate from|apart from|not charged)\b[^.]*/gi, " ")
@@ -61,6 +50,7 @@ function withoutNegatedClauses(text: string): string {
 
 const WITHHOLDS = /\bdoes not (?:set out|cover|include|contain|specify|give)\b/i;
 
+/** Half the topic terms, or all of them when there are one or two, must appear here. */
 function sectionCovers(question: string, hit: SearchHit): boolean {
   const terms = topicTerms(question);
   if (terms.length === 0) return true;
@@ -69,10 +59,7 @@ function sectionCovers(question: string, hit: SearchHit): boolean {
   return terms.filter((t) => termInText(t, words)).length >= needed;
 }
 
-/**
- * True when every section that appears to answer the question also says it does not
- * set that topic out (a pointer, not the policy).
- */
+/** Every covering section only points at the topic; none states the policy. */
 export function citedOnlyViaWithheld(question: string, cited: SearchHit[]): boolean {
   const covering = cited.filter((h) => sectionCovers(question, h));
   return covering.length > 0 && covering.every((h) => WITHHOLDS.test(`${h.section} ${h.text}`));
@@ -96,7 +83,7 @@ export function answerFiguresUngrounded(
   );
 }
 
-/** Edit distance between two strings (classic Levenshtein, two-row version). */
+/** Two-row Levenshtein. */
 function editDistance(a: string, b: string): number {
   let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i++) {
@@ -113,10 +100,7 @@ function editDistance(a: string, b: string): number {
   return prev[b.length];
 }
 
-/**
- * A question term is found in the text if it appears exactly, or, for longer words, if a word
- * of the text is within 2 edits of it (so a typo such as "sallery" still finds "salary").
- */
+/** Exact match, or within 2 edits for words of 6+ characters ("sallery" still finds "salary"). */
 function termInText(term: string, words: Set<string>): boolean {
   if (words.has(term)) return true;
   if (term.length < 6) return false;
@@ -126,11 +110,7 @@ function termInText(term: string, words: Set<string>): boolean {
   return false;
 }
 
-/**
- * True if one cited section covers the question's topic: at least half of its meaningful
- * terms (all of them for a one or two term question) appear in that section.
- * Stops an answer taken from a section about a different topic.
- */
+/** At least one cited section is about the question's topic. */
 export function citedTextCoversQuestion(question: string, cited: SearchHit[]): boolean {
   return cited.some((h) => sectionCovers(question, h));
 }

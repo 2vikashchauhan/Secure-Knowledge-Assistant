@@ -25,12 +25,8 @@ function significantTokens(text: string): Set<string> {
 }
 
 /**
- * Citations never come from excerpt numbers the model picked (small models mis-number them).
- * 1. Grounding gate: at least one model quote must appear word for word in an excerpt,
- *    otherwise the answer is treated as ungrounded and nothing is cited.
- * 2. Selection: excerpts are scored by how many of the answer's numbers and words they contain
- *    (plus a small bonus for containing a quote); only the best-scoring ones are cited.
- * Deduplicated by doc + section, best first.
+ * Excerpt numbers from the model are ignored (small models mis-number them).
+ * Nothing is cited unless a quote appears in an excerpt; the best answer overlap wins.
  */
 export function citationsFromEvidence(
   sources: SearchHit[],

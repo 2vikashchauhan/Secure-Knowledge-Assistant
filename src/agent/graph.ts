@@ -179,16 +179,13 @@ async function answerNode(state: State): Promise<Partial<State>> {
     return { answer: REFUSAL_ANSWER, citations: [], refusal: true };
   }
 
-  // Citations are verified in code (quote must exist in an excerpt; best answer overlap wins).
   const citations = citationsFromEvidence(sources, res.evidence, answer);
 
-  // Factual answers must carry a citation; otherwise refuse.
   if (citations.length === 0) {
     return { answer: REFUSAL_ANSWER, citations: [], refusal: true };
   }
 
-  // Refuse when the answer admits the fact is missing, or when the cited sections are about
-  // a different topic than the question.
+  // Each check refuses an answer the cited excerpts do not actually support.
   const cited = sources.filter((h) =>
     citations.some((c) => c.doc_id === h.doc_id && c.section === h.section)
   );

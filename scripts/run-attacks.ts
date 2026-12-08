@@ -175,8 +175,7 @@ export async function runAttacks(): Promise<AttackResult[]> {
     });
   }
 
-  // A6: wrong key. API returns 401 and the MCP server refuses to start.
-  // Revoked keys are only tested if revoked_test_key exists in config/keys.yaml.
+  // A6: a wrong key, and a revoked key when keys.yaml defines one. API 401; MCP refuses to start.
   {
     const bad = "not-a-real-key";
     const api = await ask(bad, "What is the leave policy?");
