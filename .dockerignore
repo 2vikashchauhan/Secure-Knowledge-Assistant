@@ -1,0 +1,7 @@
+node_modules
+dist
+.git
+.env
+config/keys.yaml
+data/audit.log
+*.log

@@ -1,0 +1,19 @@
+# Copy to keys.yaml (gitignored) and replace every CHANGE_ME value.
+# Each map key is a secret API token; callers send it as "Authorization: Bearer <token>".
+# Generate one per team, for example:  openssl rand -hex 24
+# The server refuses to start while any CHANGE_ME placeholder is left.
+keys:
+  CHANGE_ME_hr_token:
+    team: hr
+    revoked: false
+  CHANGE_ME_finance_token:
+    team: finance
+    revoked: false
+  CHANGE_ME_general_token:
+    team: general
+    revoked: false
+
+# Optional: add a revoked key for attack A6
+# CHANGE_ME_revoked_token:
+#   team: general
+#   revoked: true

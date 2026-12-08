@@ -1,0 +1,36 @@
+{
+  "name": "secure-knowledge-assistant",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "node --import tsx --test src/*/*.test.ts",
+    "eval": "tsx scripts/run-eval.ts",
+    "attacks": "tsx scripts/run-attacks.ts",
+    "chat": "tsx scripts/chat.ts",
+    "index": "tsx src/cli/index-documents.ts",
+    "start:api": "tsx src/api/server.ts",
+    "start:mcp": "tsx src/mcp/server.ts",
+    "dev:api": "tsx watch src/api/server.ts"
+  },
+  "dependencies": {
+    "@langchain/core": "^0.3.43",
+    "@langchain/langgraph": "^0.2.62",
+    "@langchain/ollama": "0.2.4",
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "fastify": "^5.2.2",
+    "gray-matter": "^4.0.3",
+    "js-yaml": "^4.1.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.13.10",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}

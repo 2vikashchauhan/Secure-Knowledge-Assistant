@@ -1,0 +1,24 @@
+services:
+  ollama:
+    image: ollama/ollama
+    volumes:
+      - ollama:/root/.ollama
+
+  api:
+    build: .
+    depends_on:
+      - ollama
+    ports:
+      - "8000:8000"
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+      CHAT_MODEL: ${CHAT_MODEL:-llama3.2}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-nomic-embed-text}
+      CHUNK_LEVEL: ${CHUNK_LEVEL:-subsection}
+    volumes:
+      - ./data:/app/data
+      - ./config/keys.yaml:/app/config/keys.yaml:ro
+    command: ["node", "dist/api/server.js"]
+
+volumes:
+  ollama:
